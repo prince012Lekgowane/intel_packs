@@ -1,0 +1,978 @@
+{
+ "schema": 1,
+ "id": "coding",
+ "name": "Coding & App Builder",
+ "version": "1.0.0",
+ "locale": "en",
+ "templates": {
+  "todo": {
+   "title": "Todo app",
+   "lang": "dart",
+   "filename": "main.dart",
+   "default_name": "Todo",
+   "body": [
+    "import 'package:flutter/material.dart';",
+    "",
+    "void main() => runApp(const MyApp());",
+    "",
+    "class MyApp extends StatelessWidget {",
+    "  const MyApp({super.key});",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return MaterialApp(",
+    "      title: '{app_name}',",
+    "      debugShowCheckedModeBanner: false,",
+    "      theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorSchemeSeed: Colors.teal),",
+    "      home: const TodoPage(),",
+    "    );",
+    "  }",
+    "}",
+    "",
+    "class Task {",
+    "  Task(this.title);",
+    "  final String title;",
+    "  bool done = false;",
+    "}",
+    "",
+    "class TodoPage extends StatefulWidget {",
+    "  const TodoPage({super.key});",
+    "",
+    "  @override",
+    "  State<TodoPage> createState() => _TodoPageState();",
+    "}",
+    "",
+    "class _TodoPageState extends State<TodoPage> {",
+    "  final List<Task> _tasks = [];",
+    "  final TextEditingController _ctrl = TextEditingController();",
+    "",
+    "  void _add() {",
+    "    final text = _ctrl.text.trim();",
+    "    if (text.isEmpty) return;",
+    "    setState(() => _tasks.insert(0, Task(text)));",
+    "    _ctrl.clear();",
+    "  }",
+    "",
+    "  @override",
+    "  void dispose() {",
+    "    _ctrl.dispose();",
+    "    super.dispose();",
+    "  }",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    final left = _tasks.where((t) => !t.done).length;",
+    "    return Scaffold(",
+    "      appBar: AppBar(title: const Text('{app_name}')),",
+    "      body: Padding(",
+    "        padding: const EdgeInsets.all(16),",
+    "        child: Column(",
+    "          crossAxisAlignment: CrossAxisAlignment.start,",
+    "          children: [",
+    "            Row(",
+    "              children: [",
+    "                Expanded(",
+    "                  child: TextField(",
+    "                    controller: _ctrl,",
+    "                    decoration: const InputDecoration(hintText: 'Add a task', border: OutlineInputBorder()),",
+    "                    onSubmitted: (_) => _add(),",
+    "                  ),",
+    "                ),",
+    "                const SizedBox(width: 8),",
+    "                IconButton.filled(onPressed: _add, icon: const Icon(Icons.add)),",
+    "              ],",
+    "            ),",
+    "            const SizedBox(height: 12),",
+    "            Text('$left left'),",
+    "            const SizedBox(height: 8),",
+    "            Expanded(",
+    "              child: _tasks.isEmpty",
+    "                  ? const Center(child: Text('Nothing here yet.'))",
+    "                  : ListView.builder(",
+    "                      itemCount: _tasks.length,",
+    "                      itemBuilder: (context, i) {",
+    "                        final t = _tasks[i];",
+    "                        return Dismissible(",
+    "                          key: ObjectKey(t),",
+    "                          background: Container(color: Colors.red.withOpacity(0.4)),",
+    "                          onDismissed: (_) => setState(() => _tasks.remove(t)),",
+    "                          child: CheckboxListTile(",
+    "                            value: t.done,",
+    "                            title: Text(",
+    "                              t.title,",
+    "                              style: TextStyle(decoration: t.done ? TextDecoration.lineThrough : null),",
+    "                            ),",
+    "                            onChanged: (v) => setState(() => t.done = v ?? false),",
+    "                          ),",
+    "                        );",
+    "                      },",
+    "                    ),",
+    "            ),",
+    "          ],",
+    "        ),",
+    "      ),",
+    "    );",
+    "  }",
+    "}",
+    ""
+   ]
+  },
+  "stopwatch": {
+   "title": "Stopwatch app",
+   "lang": "dart",
+   "filename": "main.dart",
+   "default_name": "Stopwatch",
+   "body": [
+    "import 'dart:async';",
+    "",
+    "import 'package:flutter/material.dart';",
+    "",
+    "void main() => runApp(const MyApp());",
+    "",
+    "class MyApp extends StatelessWidget {",
+    "  const MyApp({super.key});",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return MaterialApp(",
+    "      title: '{app_name}',",
+    "      debugShowCheckedModeBanner: false,",
+    "      theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorSchemeSeed: Colors.teal),",
+    "      home: const StopwatchPage(),",
+    "    );",
+    "  }",
+    "}",
+    "",
+    "class StopwatchPage extends StatefulWidget {",
+    "  const StopwatchPage({super.key});",
+    "",
+    "  @override",
+    "  State<StopwatchPage> createState() => _StopwatchPageState();",
+    "}",
+    "",
+    "class _StopwatchPageState extends State<StopwatchPage> {",
+    "  final Stopwatch _sw = Stopwatch();",
+    "  final List<Duration> _laps = [];",
+    "  Timer? _ticker;",
+    "",
+    "  void _toggle() {",
+    "    if (_sw.isRunning) {",
+    "      _sw.stop();",
+    "      _ticker?.cancel();",
+    "    } else {",
+    "      _sw.start();",
+    "      _ticker = Timer.periodic(const Duration(milliseconds: 40), (_) => setState(() {}));",
+    "    }",
+    "    setState(() {});",
+    "  }",
+    "",
+    "  void _reset() {",
+    "    _sw",
+    "      ..stop()",
+    "      ..reset();",
+    "    _ticker?.cancel();",
+    "    setState(() => _laps.clear());",
+    "  }",
+    "",
+    "  String _fmt(Duration d) {",
+    "    String two(int n) => n.toString().padLeft(2, '0');",
+    "    final cs = d.inMilliseconds.remainder(1000) ~/ 10;",
+    "    return '${two(d.inMinutes)}:${two(d.inSeconds.remainder(60))}.${two(cs)}';",
+    "  }",
+    "",
+    "  @override",
+    "  void dispose() {",
+    "    _ticker?.cancel();",
+    "    super.dispose();",
+    "  }",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return Scaffold(",
+    "      appBar: AppBar(title: const Text('{app_name}')),",
+    "      body: Column(",
+    "        children: [",
+    "          const SizedBox(height: 48),",
+    "          Text(",
+    "            _fmt(_sw.elapsed),",
+    "            style: const TextStyle(",
+    "              fontSize: 64,",
+    "              fontWeight: FontWeight.w200,",
+    "              fontFeatures: [FontFeature.tabularFigures()],",
+    "            ),",
+    "          ),",
+    "          const SizedBox(height: 32),",
+    "          Row(",
+    "            mainAxisAlignment: MainAxisAlignment.center,",
+    "            children: [",
+    "              OutlinedButton(",
+    "                onPressed: _sw.isRunning ? () => setState(() => _laps.insert(0, _sw.elapsed)) : null,",
+    "                child: const Text('Lap'),",
+    "              ),",
+    "              const SizedBox(width: 12),",
+    "              FilledButton(onPressed: _toggle, child: Text(_sw.isRunning ? 'Stop' : 'Start')),",
+    "              const SizedBox(width: 12),",
+    "              TextButton(onPressed: _reset, child: const Text('Reset')),",
+    "            ],",
+    "          ),",
+    "          const SizedBox(height: 16),",
+    "          Expanded(",
+    "            child: ListView.builder(",
+    "              itemCount: _laps.length,",
+    "              itemBuilder: (context, i) => ListTile(",
+    "                leading: Text('Lap ${_laps.length - i}'),",
+    "                trailing: Text(_fmt(_laps[i])),",
+    "              ),",
+    "            ),",
+    "          ),",
+    "        ],",
+    "      ),",
+    "    );",
+    "  }",
+    "}",
+    ""
+   ]
+  },
+  "notes": {
+   "title": "Notes app",
+   "lang": "dart",
+   "filename": "main.dart",
+   "default_name": "Notes",
+   "body": [
+    "import 'package:flutter/material.dart';",
+    "",
+    "void main() => runApp(const MyApp());",
+    "",
+    "class MyApp extends StatelessWidget {",
+    "  const MyApp({super.key});",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return MaterialApp(",
+    "      title: '{app_name}',",
+    "      debugShowCheckedModeBanner: false,",
+    "      theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorSchemeSeed: Colors.teal),",
+    "      home: const NotesPage(),",
+    "    );",
+    "  }",
+    "}",
+    "",
+    "class Note {",
+    "  Note(this.text);",
+    "  String text;",
+    "}",
+    "",
+    "class NotesPage extends StatefulWidget {",
+    "  const NotesPage({super.key});",
+    "",
+    "  @override",
+    "  State<NotesPage> createState() => _NotesPageState();",
+    "}",
+    "",
+    "class _NotesPageState extends State<NotesPage> {",
+    "  final List<Note> _notes = [];",
+    "",
+    "  Future<void> _edit([Note? note]) async {",
+    "    final ctrl = TextEditingController(text: note?.text ?? '');",
+    "    final saved = await showDialog<String>(",
+    "      context: context,",
+    "      builder: (ctx) => AlertDialog(",
+    "        title: Text(note == null ? 'New note' : 'Edit note'),",
+    "        content: TextField(controller: ctrl, autofocus: true, minLines: 3, maxLines: 6),",
+    "        actions: [",
+    "          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),",
+    "          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Save')),",
+    "        ],",
+    "      ),",
+    "    );",
+    "    if (saved == null || saved.isEmpty) return;",
+    "    setState(() {",
+    "      if (note == null) {",
+    "        _notes.insert(0, Note(saved));",
+    "      } else {",
+    "        note.text = saved;",
+    "      }",
+    "    });",
+    "  }",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return Scaffold(",
+    "      appBar: AppBar(title: const Text('{app_name}')),",
+    "      floatingActionButton: FloatingActionButton(onPressed: () => _edit(), child: const Icon(Icons.add)),",
+    "      body: _notes.isEmpty",
+    "          ? const Center(child: Text('No notes yet. Tap + to add one.'))",
+    "          : ListView.builder(",
+    "              padding: const EdgeInsets.all(12),",
+    "              itemCount: _notes.length,",
+    "              itemBuilder: (context, i) {",
+    "                final n = _notes[i];",
+    "                return Dismissible(",
+    "                  key: ObjectKey(n),",
+    "                  background: Container(color: Colors.red.withOpacity(0.4)),",
+    "                  onDismissed: (_) => setState(() => _notes.remove(n)),",
+    "                  child: Card(",
+    "                    child: ListTile(",
+    "                      title: Text(n.text, maxLines: 3, overflow: TextOverflow.ellipsis),",
+    "                      onTap: () => _edit(n),",
+    "                    ),",
+    "                  ),",
+    "                );",
+    "              },",
+    "            ),",
+    "    );",
+    "  }",
+    "}",
+    ""
+   ]
+  },
+  "calculator": {
+   "title": "Calculator app",
+   "lang": "dart",
+   "filename": "main.dart",
+   "default_name": "Calculator",
+   "body": [
+    "import 'package:flutter/material.dart';",
+    "",
+    "void main() => runApp(const MyApp());",
+    "",
+    "class MyApp extends StatelessWidget {",
+    "  const MyApp({super.key});",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return MaterialApp(",
+    "      title: '{app_name}',",
+    "      debugShowCheckedModeBanner: false,",
+    "      theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorSchemeSeed: Colors.teal),",
+    "      home: const CalcPage(),",
+    "    );",
+    "  }",
+    "}",
+    "",
+    "class CalcPage extends StatefulWidget {",
+    "  const CalcPage({super.key});",
+    "",
+    "  @override",
+    "  State<CalcPage> createState() => _CalcPageState();",
+    "}",
+    "",
+    "class _CalcPageState extends State<CalcPage> {",
+    "  static const List<List<String>> _rows = [",
+    "    ['C', '+/-', '%', '/'],",
+    "    ['7', '8', '9', '*'],",
+    "    ['4', '5', '6', '-'],",
+    "    ['1', '2', '3', '+'],",
+    "    ['0', '.', '='],",
+    "  ];",
+    "  static const Map<String, String> _labels = {'/': '\\u00F7', '*': '\\u00D7', '-': '\\u2212'};",
+    "",
+    "  String _display = '0';",
+    "  double? _acc;",
+    "  String? _op;",
+    "  bool _fresh = true;",
+    "",
+    "  String _show(double v) {",
+    "    if (v.isNaN || v.isInfinite) return 'Error';",
+    "    if (v == v.truncateToDouble()) return v.toInt().toString();",
+    "    return v.toStringAsFixed(8).replaceFirst(RegExp(r'0+$'), '');",
+    "  }",
+    "",
+    "  double _apply(double a, double b, String op) {",
+    "    switch (op) {",
+    "      case '+':",
+    "        return a + b;",
+    "      case '-':",
+    "        return a - b;",
+    "      case '*':",
+    "        return a * b;",
+    "      case '/':",
+    "        return b == 0 ? double.nan : a / b;",
+    "    }",
+    "    return b;",
+    "  }",
+    "",
+    "  void _digit(String d) {",
+    "    setState(() {",
+    "      if (_fresh || _display == '0' || _display == 'Error') {",
+    "        _display = d == '.' ? '0.' : d;",
+    "      } else if (d != '.' || !_display.contains('.')) {",
+    "        _display += d;",
+    "      }",
+    "      _fresh = false;",
+    "    });",
+    "  }",
+    "",
+    "  void _operator(String op) {",
+    "    setState(() {",
+    "      final cur = double.tryParse(_display) ?? 0;",
+    "      if (_acc != null && _op != null && !_fresh) {",
+    "        _acc = _apply(_acc!, cur, _op!);",
+    "        _display = _show(_acc!);",
+    "      } else {",
+    "        _acc = cur;",
+    "      }",
+    "      _op = op;",
+    "      _fresh = true;",
+    "    });",
+    "  }",
+    "",
+    "  void _equals() {",
+    "    final op = _op;",
+    "    final acc = _acc;",
+    "    if (op == null || acc == null) return;",
+    "    setState(() {",
+    "      _display = _show(_apply(acc, double.tryParse(_display) ?? 0, op));",
+    "      _acc = null;",
+    "      _op = null;",
+    "      _fresh = true;",
+    "    });",
+    "  }",
+    "",
+    "  void _tap(String k) {",
+    "    switch (k) {",
+    "      case 'C':",
+    "        setState(() {",
+    "          _display = '0';",
+    "          _acc = null;",
+    "          _op = null;",
+    "          _fresh = true;",
+    "        });",
+    "        break;",
+    "      case '+/-':",
+    "        setState(() => _display = _show(-(double.tryParse(_display) ?? 0)));",
+    "        break;",
+    "      case '%':",
+    "        setState(() => _display = _show((double.tryParse(_display) ?? 0) / 100));",
+    "        break;",
+    "      case '/':",
+    "      case '*':",
+    "      case '-':",
+    "      case '+':",
+    "        _operator(k);",
+    "        break;",
+    "      case '=':",
+    "        _equals();",
+    "        break;",
+    "      default:",
+    "        _digit(k);",
+    "    }",
+    "  }",
+    "",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    return Scaffold(",
+    "      appBar: AppBar(title: const Text('{app_name}')),",
+    "      body: SafeArea(",
+    "        child: Column(",
+    "          children: [",
+    "            Expanded(",
+    "              child: Container(",
+    "                alignment: Alignment.bottomRight,",
+    "                padding: const EdgeInsets.all(24),",
+    "                child: FittedBox(",
+    "                  child: Text(_display, style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w200)),",
+    "                ),",
+    "              ),",
+    "            ),",
+    "            for (final row in _rows)",
+    "              Row(",
+    "                children: [",
+    "                  for (final k in row)",
+    "                    Expanded(",
+    "                      flex: k == '0' ? 2 : 1,",
+    "                      child: Padding(",
+    "                        padding: const EdgeInsets.all(6),",
+    "                        child: SizedBox(",
+    "                          height: 68,",
+    "                          child: '/*-+='.contains(k)",
+    "                              ? FilledButton(",
+    "                                  onPressed: () => _tap(k),",
+    "                                  child: Text(_labels[k] ?? k, style: const TextStyle(fontSize: 26)),",
+    "                                )",
+    "                              : FilledButton.tonal(",
+    "                                  onPressed: () => _tap(k),",
+    "                                  child: Text(k, style: const TextStyle(fontSize: 24)),",
+    "                                ),",
+    "                        ),",
+    "                      ),",
+    "                    ),",
+    "                ],",
+    "              ),",
+    "            const SizedBox(height: 8),",
+    "          ],",
+    "        ),",
+    "      ),",
+    "    );",
+    "  }",
+    "}",
+    ""
+   ]
+  }
+ },
+ "intents": [
+  {
+   "id": "code_todo",
+   "priority": 90,
+   "tags": [
+    "coding"
+   ],
+   "filler": true,
+   "triggers": {
+    "phrases": [
+     "todo app",
+     "to do app",
+     "todo list",
+     "to do list",
+     "task list app",
+     "task app",
+     "checklist app"
+    ],
+    "keywords": [
+     "todo",
+     "todos",
+     "checklist"
+    ]
+   },
+   "variants": [
+    [
+     "Sure, {name}. Building a todo app now.",
+     700,
+     {
+      "code": "todo"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ],
+    [
+     "On it. Here comes a todo app.",
+     700,
+     {
+      "code": "todo"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "another",
+      "different",
+      "other",
+      "more",
+      "yes"
+     ],
+     "goto": "code_app_request"
+    }
+   ]
+  },
+  {
+   "id": "code_stopwatch",
+   "priority": 90,
+   "tags": [
+    "coding"
+   ],
+   "filler": true,
+   "triggers": {
+    "phrases": [
+     "stopwatch app",
+     "timer app",
+     "countdown app",
+     "lap timer",
+     "stop watch"
+    ],
+    "keywords": [
+     "stopwatch"
+    ]
+   },
+   "variants": [
+    [
+     "Sure, {name}. A stopwatch with laps, coming up.",
+     700,
+     {
+      "code": "stopwatch"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ],
+    [
+     "On it. Building a stopwatch app.",
+     700,
+     {
+      "code": "stopwatch"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "another",
+      "different",
+      "other",
+      "more",
+      "yes"
+     ],
+     "goto": "code_app_request"
+    }
+   ]
+  },
+  {
+   "id": "code_notes",
+   "priority": 90,
+   "tags": [
+    "coding"
+   ],
+   "filler": true,
+   "triggers": {
+    "phrases": [
+     "notes app",
+     "note app",
+     "notepad app",
+     "note taking app",
+     "notebook app"
+    ],
+    "keywords": [
+     "notepad"
+    ]
+   },
+   "variants": [
+    [
+     "Sure, {name}. Putting a notes app together.",
+     700,
+     {
+      "code": "notes"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ],
+    [
+     "On it. Building a notes app.",
+     700,
+     {
+      "code": "notes"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "another",
+      "different",
+      "other",
+      "more",
+      "yes"
+     ],
+     "goto": "code_app_request"
+    }
+   ]
+  },
+  {
+   "id": "code_calculator",
+   "priority": 90,
+   "tags": [
+    "coding"
+   ],
+   "filler": true,
+   "triggers": {
+    "phrases": [
+     "calculator app",
+     "calc app",
+     "make a calculator",
+     "build a calculator",
+     "build me a calculator",
+     "make me a calculator"
+    ],
+    "keywords": [
+     "calculator"
+    ]
+   },
+   "variants": [
+    [
+     "Sure, {name}. A working calculator, coming up.",
+     700,
+     {
+      "code": "calculator"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ],
+    [
+     "On it. Building a calculator app.",
+     700,
+     {
+      "code": "calculator"
+     },
+     "That is the complete app in one main.dart file.",
+     500,
+     "Copy it or download it, replace lib/main.dart in a fresh Flutter project, and run it.",
+     400,
+     "Want another one? Just ask."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "another",
+      "different",
+      "other",
+      "more",
+      "yes"
+     ],
+     "goto": "code_app_request"
+    }
+   ]
+  },
+  {
+   "id": "code_app_request",
+   "priority": 88,
+   "tags": [
+    "coding"
+   ],
+   "filler": true,
+   "triggers": {
+    "phrases": [
+     "build me an app",
+     "make me an app",
+     "create an app",
+     "write me an app",
+     "generate an app",
+     "build an app",
+     "make an app",
+     "code an app",
+     "code me an app",
+     "build me a flutter app",
+     "make me a flutter app",
+     "create a flutter app",
+     "write a flutter app",
+     "generate a flutter app",
+     "flutter app",
+     "dart app",
+     "flutter project",
+     "write flutter code",
+     "write dart code",
+     "build a mobile app",
+     "create a mobile app",
+     "make a mobile app"
+    ],
+    "keywords": [
+     "flutter",
+     "dart"
+    ]
+   },
+   "variants": [
+    [
+     "Happy to, {name}.",
+     400,
+     "I can generate a complete single-file Flutter app. Right now I have a todo list, a stopwatch, a notes app and a calculator. Which one would you like? You can also tell me what to call it."
+    ],
+    [
+     "Let us build something, {name}.",
+     400,
+     "Pick one: todo list, stopwatch, notes, or calculator. Say a name for it too if you like, for example called Orbit."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "todo",
+      "tasks",
+      "task",
+      "checklist",
+      "list"
+     ],
+     "goto": "code_todo"
+    },
+    {
+     "match": [
+      "stopwatch",
+      "timer",
+      "clock",
+      "laps",
+      "lap"
+     ],
+     "goto": "code_stopwatch"
+    },
+    {
+     "match": [
+      "notes",
+      "note",
+      "notepad"
+     ],
+     "goto": "code_notes"
+    },
+    {
+     "match": [
+      "calculator",
+      "calc",
+      "maths",
+      "math"
+     ],
+     "goto": "code_calculator"
+    },
+    {
+     "match": [
+      "weather",
+      "chat",
+      "game",
+      "shop",
+      "store",
+      "map",
+      "music",
+      "social",
+      "bank",
+      "video",
+      "camera",
+      "login",
+      "fitness"
+     ],
+     "goto": "code_not_yet"
+    }
+   ]
+  },
+  {
+   "id": "code_not_yet",
+   "priority": 80,
+   "tags": [
+    "coding"
+   ],
+   "variants": [
+    [
+     "That one is not in my coding pack yet, {name}, and I will not fake it.",
+     400,
+     "The pack grows through the pack store without a new app build. For now I can build a todo list, stopwatch, notes app or calculator."
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "todo",
+      "tasks",
+      "list"
+     ],
+     "goto": "code_todo"
+    },
+    {
+     "match": [
+      "stopwatch",
+      "timer"
+     ],
+     "goto": "code_stopwatch"
+    },
+    {
+     "match": [
+      "notes",
+      "note"
+     ],
+     "goto": "code_notes"
+    },
+    {
+     "match": [
+      "calculator",
+      "calc"
+     ],
+     "goto": "code_calculator"
+    }
+   ]
+  },
+  {
+   "id": "code_capabilities",
+   "priority": 86,
+   "tags": [
+    "coding"
+   ],
+   "triggers": {
+    "phrases": [
+     "can you code",
+     "do you code",
+     "can you program",
+     "can you write code",
+     "what can you code",
+     "what can you build",
+     "what apps can you build",
+     "help me code",
+     "help me with code",
+     "coding help"
+    ],
+    "keywords": [
+     "coding",
+     "programming"
+    ]
+   },
+   "variants": [
+    [
+     "Yes. With the coding pack I generate complete single-file Flutter apps and show them on a code page you can copy or download.",
+     500,
+     "I have a todo list, a stopwatch, a notes app and a calculator ready. Want one of them?"
+    ]
+   ],
+   "branches": [
+    {
+     "match": [
+      "todo",
+      "tasks",
+      "list"
+     ],
+     "goto": "code_todo"
+    },
+    {
+     "match": [
+      "stopwatch",
+      "timer"
+     ],
+     "goto": "code_stopwatch"
+    },
+    {
+     "match": [
+      "notes",
+      "note"
+     ],
+     "goto": "code_notes"
+    },
+    {
+     "match": [
+      "calculator",
+      "calc"
+     ],
+     "goto": "code_calculator"
+    },
+    {
+     "match": [
+      "yes",
+      "yeah",
+      "sure",
+      "please",
+      "okay",
+      "ok"
+     ],
+     "goto": "code_app_request"
+    }
+   ]
+  }
+ ]
+}
