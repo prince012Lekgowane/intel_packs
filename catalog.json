@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "coding",
+      "name": "Coding & App Builder",
+      "description": "Generates complete single-file Flutter apps and shows them on a code page.",
+      "category": "Development",
+      "icon": "code",
+      "version": "1.0.0",
+      "size_kb": 25,
+      "url": "https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/coding.json"
+    }
+  ]
+}
