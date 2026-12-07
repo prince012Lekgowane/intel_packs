@@ -4,7 +4,7 @@
     {
       "id": "coding",
       "name": "Coding & App Builder",
-      "description": "Generates complete single-file Flutter apps and shows them on a code page.",
+      "desc": "Generates complete single-file Flutter apps and shows them on a code page.",
       "category": "Development",
       "icon": "code",
       "version": "1.0.0",
